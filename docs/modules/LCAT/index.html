@@ -19,7 +19,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -27,10 +27,10 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -1077,6 +1077,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#persistence-of-dlm-store" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Persistence of DLM Store
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#global-catalog" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1748,6 +1759,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#persistence-of-dlm-store" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Persistence of DLM Store
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#global-catalog" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2021,7 +2043,7 @@ It gives consumers a controlled way to subscribe to catalogues, discover offers,
 <li>Navigate to the LCAT UI URL (e.g., http://localhost:8091/localcatalog/).</li>
 <li>This is a dashboard page that shows the overall information about the connector and dlm store. Each data product is first deployed to the dlm store as a draft and then published to the connector to view it publically. This dashboard shows quick view of things that are in the store and in the connector. It also displays some connector information that the participant is using for example the connector endpoint and the participant DID. </li>
 </ul>
-<p><strong>Note:</strong> If prompted to login please use the following credentials.</p>
+<p><strong>Note:</strong> If prompted to login please use the following credentials or credentials of your organisation if connected. </p>
 <div class="language-shell highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Username:<span class="w"> </span>idta
 </span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>Password:<span class="w"> </span>idta
 </span></code></pre></div>
@@ -2030,10 +2052,14 @@ It gives consumers a controlled way to subscribe to catalogues, discover offers,
 <ul>
 <li>On the Provider View dropdown the first section is provider assets. This shows the list of all the assets that the provider has. Users can edit the existing assets or create a new one by clicking Add Assets button.</li>
 <li>This would bring up an asset form with all the asset vocabulary. The basic information and Data Address sections have the required fields. Most of the other fields are being prefilled from the dashbutton for example the creator information.</li>
+<li>Asset endpoint can be added a a URL or can be selected from a database by selecting Database from "Data Address Type" dropdown. This brings 3 supported databases to pick from, DLM Store, Mongo amd Postgres.</li>
+<li>Adding data to these databases is being done manually for now. Work is in progress to allow users to add data to these databases using LCAT. </li>
 <li>The Create Asset button will create an asset and users will be able to see the new asset with red tag that says store. This means that this asset is still private and only lives in the DLM store. </li>
 </ul>
 <p><img alt="LCAT Screenshots" src="../images/asset.png" /></p>
 <p><img alt="LCAT Screenshots" src="../images/asset-new.png" /></p>
+<p><img alt="LCAT Screenshots" src="../images/asset-database.png" /></p>
+<p><img alt="LCAT Screenshots" src="../images/asset-database-table.png" /></p>
 <h4 id="provider-policies"><strong>Provider Policies</strong></h4>
 <ul>
 <li>The second section in the provider view is provider policies. This shows all the policies a provider has created using PCR. Policy creation is done on the PCR side.</li>
@@ -2049,6 +2075,13 @@ It gives consumers a controlled way to subscribe to catalogues, discover offers,
 </ul>
 <p><img alt="LCAT Screenshots" src="../images/offers-new.png" /></p>
 <p><img alt="LCAT Screenshots" src="../images/offer-publish.png" /></p>
+<h4 id="persistence-of-dlm-store"><strong>Persistence of DLM Store</strong></h4>
+<ul>
+<li>If an asset is created manually using connector endpoints, it can be pushed to the DLM store by clicking the "Push to Store" button.</li>
+<li>If there is a connector reset and everything gets removed from the connector, the data will still stay in the DLM store and can be pushed to the connector. Assets and Policies will already be in the DLM Store. To republish them in the connector users will need to go to the Data Offer section and click Publish on the Data Offer they want to publish again. This will also publish asset and Policy to the connector.</li>
+</ul>
+<p><img alt="LCAT Screenshots" src="../images/connector-store.png" /></p>
+<p><img alt="LCAT Screenshots" src="../images/store-connector.png" /></p>
 <h4 id="global-catalog"><strong>Global Catalog</strong></h4>
 <ul>
 <li>This section lets providers select different global catalogs. </li>
@@ -2130,10 +2163,10 @@ It gives consumers a controlled way to subscribe to catalogues, discover offers,
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.expand", "content.code.copy"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.expand", "content.code.copy"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

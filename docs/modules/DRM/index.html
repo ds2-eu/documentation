@@ -19,7 +19,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -27,10 +27,10 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -1928,7 +1928,7 @@
 <p><strong>Ledger Extractor</strong>: This subcomponent securely extracts data from the ledger, converts it into a readable format, forwards it to other services that require access to ledger information. It securely interacts with the DRM Blockchain Manager to retrieve the necessary logs that are stored to the Blockchain’s ledger, DRM UI Backend to provide information that need to be viewed in UI and with Policy Agreement and Enforcement through API to provide information that is needed for the app.</p>
 </li>
 <li>
-<p><strong>Connector monitoring</strong>: This subcomponent is designed to retrieve logs from the connector and forward them to the blockchain for secure storage on the ledger. It interacts with the DRM Blockchain Manager to ensure that these logs are effectively recorded in the ledger. It is compatible with EDC connector and IDSA connector. This component is optional, allowing participants to use it solely for DRM to log transactions through supported APIs or restrict its use to DS2 tools if preferred. </p>
+<p><strong>Connector monitoring</strong>: This subcomponent is designed to receive logs from the connector and forward them to the blockchain for secure storage on the ledger. It interacts with the DRM Blockchain Manager to ensure that these logs are effectively recorded in the ledger. It is compatible with EDC connector and IDSA connector. This component is optional, allowing participants to use it solely for DRM to log transactions through supported APIs or restrict its use to DS2 tools if preferred. </p>
 </li>
 <li>
 <p><strong>DRM Blockchain Core</strong>: This subcomponent is the core functionality of the blockchain incorporating essential components to initiate the blockchain network. It provides the functionality of storing immutable, verify information and encrypt information to the ledger. It interacts directly with the ledger to store information securely and works in conjunction with the Blockchain Manager to store additional logs provided by other DS2 modules.</p>
@@ -2017,7 +2017,265 @@ An extension for the Eclipse Dataspace Connector (EDC) that captures and forward
 - cURL
 - Postman (Optional, used during development)</p>
 <h3 id="ds2-installation">DS2 Installation</h3>
-<p>TBD </p>
+<ol>
+<li>
+<p>The first action needed to install the module is to acquire the module from the <a href="https://marketplacefrontend.central.ds2.icelab.cloud/products">Marketplace</a>. Then from the Containerisation UI:</p>
+</li>
+<li>
+<p>Refresh the Containerisation DS2 repository</p>
+</li>
+<li>
+<p>Navigate to available modules section</p>
+</li>
+<li>
+<p>Click on the drmmodule module</p>
+</li>
+<li>
+<p>Click on Install button</p>
+</li>
+<li>
+<p>Click on Next-Apps configurations button</p>
+</li>
+<li>
+<p>Configure the required env variables. The DRM module is made of several components; each component has its own set of variables (see the table below). </p>
+</li>
+<li>
+<p>Click on Install Module button</p>
+</li>
+<li>
+<p>Navigate to the Installed Modules</p>
+</li>
+<li>
+<p>When the DRM module is running, click on the Open Module button to navigate to the DRM dashboard  or navigate via Dash Button</p>
+</li>
+</ol>
+<p>Components deployed by Containerisation
+| Component | Description | Image | Needs configuration |
+| --------- | ----------- | ----- | ------------------- |
+| Fabric CA | Certificate authority for the Fabric network. Issues the identities for the organisations' peers, orderer and admins. | <code>drm-fabric-ca</code> | Yes, admin credentials  |
+| Fabric Orderer | Orders transactions into blocks and distributes them to the peers on the channel. | <code>drm-fabric-orderer</code> | No |
+| Fabric Peer | Hosts the ledger and runs chaincode for each organisation. Runs with a CouchDB sidecar as its state database. | <code>drm-fabric-peer</code> | Yes, channel name  |
+| Fabric Tools | Setup tooling for the network: channel creation and joining, and chaincode install and commit. | <code>drm-fabric-tools</code> | Yes, channel and chaincode  |
+| CouchDB | State database that runs as a sidecar in each peer pod. | <code>drm-couchdb</code> | Yes, credentials  |
+| Redis | In-memory store used by the Fabric REST API. | <code>drm-redis</code> | No |
+| Busybox | Lightweight utility image used for init and helper containers. | <code>drm-busybox</code> | No |
+| Chaincode | Smart contract (<code>asset-transfer-basic</code>) that defines how assets and logs are stored on the ledger. | <code>drm-chaincode</code> | Yes, name, version and sequence  |
+| Fabric REST API | Fetches data from the blockchain and transforms incoming data logs into the correct schema so they can be stored in the ledger. | <code>drm-rest-api</code> | Yes, API keys, timeouts, log level  |
+| Kubectl | Helper image for running <code>kubectl</code> commands from inside the cluster during deployment. | <code>drm-kubectl</code> | No |
+| DRM Ledger Extractor | Read layer between the UI backend and the ledger. Queries the Fabric REST API and exposes the results. | <code>drm-ledger-extractor</code> | Yes, port, hostname and REST API URL  |
+| DRM Connector Monitoring | Receives logs from the connector and sends them to the blockchain through the Fabric REST API. | <code>drm-connector-monitoring</code> | Yes, port, hostname and REST API URL  |
+| DRM UI Backend | Backend for the DRM user interface. Handles and reads ledger data through the extractor. | <code>drm-ui-be</code> | Yes, extractor URL and endpoint paths  |
+| DRM UI Frontend | Web interface for the DRM. | <code>drm-ui-fe</code> | Yes, hostname  |</p>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Variable</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Module</td>
+<td><code>module.name</code></td>
+<td><code>drm</code></td>
+<td>Module name. Used to build the Marketplace image path (<code>&lt;registryUrl&gt;/ds2-eu/mkt-&lt;module.name&gt;/&lt;image&gt;:&lt;tag&gt;</code>) and the pull secret name.</td>
+</tr>
+<tr>
+<td>Fabric CA</td>
+<td><code>caAdmin.user</code></td>
+<td><code>rcaadmin</code></td>
+<td>Bootstrap admin username for the Fabric CA.</td>
+</tr>
+<tr>
+<td>Fabric CA</td>
+<td><code>caAdmin.password</code></td>
+<td><code>rcaadminpw</code></td>
+<td>Bootstrap admin password for the Fabric CA. Change before real deployments.</td>
+</tr>
+<tr>
+<td>Channel</td>
+<td><code>channel.name</code></td>
+<td><code>mychannel</code></td>
+<td>Name of the Fabric channel that is created and joined.</td>
+</tr>
+<tr>
+<td>CouchDB</td>
+<td><code>couchdb.user</code></td>
+<td><code>admin</code></td>
+<td>CouchDB username (sidecar in the peer pods).</td>
+</tr>
+<tr>
+<td>CouchDB</td>
+<td><code>couchdb.password</code></td>
+<td><code>adminpw</code></td>
+<td>CouchDB password. Change before real deployments.</td>
+</tr>
+<tr>
+<td>Chaincode</td>
+<td><code>chaincode.name</code></td>
+<td><code>asset-transfer-basic</code></td>
+<td>Chaincode name.</td>
+</tr>
+<tr>
+<td>Chaincode</td>
+<td><code>chaincode.label</code></td>
+<td><code>asset-transfer-basic</code></td>
+<td>Chaincode package label.</td>
+</tr>
+<tr>
+<td>Chaincode</td>
+<td><code>chaincode.version</code></td>
+<td><code>"1"</code></td>
+<td>Chaincode version.</td>
+</tr>
+<tr>
+<td>Chaincode</td>
+<td><code>chaincode.sequence</code></td>
+<td><code>"1"</code></td>
+<td>Chaincode definition sequence number used when committing.</td>
+</tr>
+<tr>
+<td>Fabric REST API</td>
+<td><code>restApi.org1ApiKey</code></td>
+<td><code>97834158-3224-4CE7-95F9-A148C886653E</code></td>
+<td>API key for Org1 requests. Change before real deployments.</td>
+</tr>
+<tr>
+<td>Fabric REST API</td>
+<td><code>restApi.org2ApiKey</code></td>
+<td><code>BC42E734-062D-4AEE-A591-5973CB763430</code></td>
+<td>API key for Org2 requests. Change before real deployments.</td>
+</tr>
+<tr>
+<td>Fabric REST API</td>
+<td><code>restApi.logLevel</code></td>
+<td><code>debug</code></td>
+<td>Log verbosity.</td>
+</tr>
+<tr>
+<td>Fabric REST API</td>
+<td><code>restApi.port</code></td>
+<td><code>"3000"</code></td>
+<td>Port the REST API listens on.</td>
+</tr>
+<tr>
+<td>Fabric REST API</td>
+<td><code>restApi.commitTimeout</code></td>
+<td><code>"300"</code></td>
+<td>Timeout for transaction commit (seconds).</td>
+</tr>
+<tr>
+<td>Fabric REST API</td>
+<td><code>restApi.endorseTimeout</code></td>
+<td><code>"30"</code></td>
+<td>Timeout for transaction endorsement (seconds).</td>
+</tr>
+<tr>
+<td>Fabric REST API</td>
+<td><code>restApi.queryTimeout</code></td>
+<td><code>"3"</code></td>
+<td>Timeout for ledger queries (seconds).</td>
+</tr>
+<tr>
+<td>Images</td>
+<td><code>images.&lt;component&gt;.name</code></td>
+<td>e.g. <code>drm-rest-api</code></td>
+<td>Image name for each component. The full path is built from the registry URL read from <code>icekube/idtconfigmap</code>.</td>
+</tr>
+<tr>
+<td>Images</td>
+<td><code>images.&lt;component&gt;.tag</code></td>
+<td><code>latest</code></td>
+<td>Image tag for each component.</td>
+</tr>
+<tr>
+<td>DRM UI Backend</td>
+<td><code>drmUiBackend.logLevel</code></td>
+<td><code>debug</code></td>
+<td>Log verbosity.</td>
+</tr>
+<tr>
+<td>DRM UI Backend</td>
+<td><code>drmUiBackend.ledgerExtractor</code></td>
+<td><code>http://drm-ledger-extractor:3002</code></td>
+<td>URL of the ledger extractor used for ledger reads.</td>
+</tr>
+<tr>
+<td>DRM UI Backend</td>
+<td><code>drmUiBackend.readByIdPath</code></td>
+<td><code>/ledger/readByID</code></td>
+<td>Extractor endpoint for reading a single record.</td>
+</tr>
+<tr>
+<td>DRM UI Backend</td>
+<td><code>drmUiBackend.readAllPath</code></td>
+<td><code>/ledger/readAll</code></td>
+<td>Extractor endpoint for reading all records.</td>
+</tr>
+<tr>
+<td>DRM UI Backend</td>
+<td><code>drmUiBackend.enrollPath</code></td>
+<td><code>/enroll</code></td>
+<td>Enrollment endpoint path.</td>
+</tr>
+<tr>
+<td>DRM UI Backend</td>
+<td><code>drmUiBackend.verifyPath</code></td>
+<td><code>/enroll/verify</code></td>
+<td>Enrollment verification endpoint path.</td>
+</tr>
+<tr>
+<td>DRM UI Backend</td>
+<td><code>drmUiBackend.enrollAdminPath</code></td>
+<td><code>/enroll/enrollAdmin</code></td>
+<td>Admin enrollment endpoint path.</td>
+</tr>
+<tr>
+<td>DRM Ledger Extractor</td>
+<td><code>drmLedgerExtractor.port</code></td>
+<td><code>3002</code></td>
+<td>Port the extractor listens on.</td>
+</tr>
+<tr>
+<td>DRM Ledger Extractor</td>
+<td><code>drmLedgerExtractor.name</code></td>
+<td><code>drm-ledger-extractor</code></td>
+<td>Hostname prefix. The ingress host becomes <code>&lt;name&gt;.&lt;domain&gt;</code>.</td>
+</tr>
+<tr>
+<td>DRM Ledger Extractor</td>
+<td><code>drmLedgerExtractor.blockchainManager</code></td>
+<td><code>http://fabric-rest-sample:3000/api</code></td>
+<td>In-cluster URL of the Fabric REST API.</td>
+</tr>
+<tr>
+<td>DRM Connector Monitoring</td>
+<td><code>drmConnectorMonitoring.port</code></td>
+<td><code>3001</code></td>
+<td>Port the service listens on.</td>
+</tr>
+<tr>
+<td>DRM Connector Monitoring</td>
+<td><code>drmConnectorMonitoring.name</code></td>
+<td><code>drm-connector-monitoring</code></td>
+<td>Hostname prefix. The ingress host becomes <code>&lt;name&gt;.&lt;domain&gt;</code>.</td>
+</tr>
+<tr>
+<td>DRM Connector Monitoring</td>
+<td><code>drmConnectorMonitoring.blockchainManager</code></td>
+<td><code>http://fabric-rest-sample:3000/api</code></td>
+<td>In-cluster URL of the Fabric REST API.</td>
+</tr>
+<tr>
+<td>DRM UI Frontend</td>
+<td><code>drmUiFrontend.name</code></td>
+<td><code>drm-ui</code></td>
+<td>Hostname prefix. The ingress host becomes <code>&lt;name&gt;.&lt;domain&gt;</code>.</td>
+</tr>
+</tbody>
+</table>
 <h3 id="summary-of-installation-steps">Summary of installation steps</h3>
 <ol>
 <li>Download and Setup Hyperledger Fabric</li>
@@ -2100,7 +2358,7 @@ You have the option to see the details in a table format or with more details in
 <p>•   DRM Blockchain Core: N/A</p>
 <p>•   DRM Blockchain Manager: <a href="https://github.com/ds2-eu/DRM/blob/main/docs/open-api/swagger-blockchain-manager.json">open-api/swagger-blockchain-manager.json</a></p>
 <h2 id="video"><strong>Video</strong></h2>
-<p>TBD</p>
+<p><a href="../images/drm_video_v1.1.mp4">Watch the DS2 DRM demo</a></p>
 <h2 id="additional-links"><strong>Additional Links</strong></h2>
 <p>N/A</p>
 
@@ -2152,10 +2410,10 @@ You have the option to see the details in a table format or with more details in
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.expand", "content.code.copy"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.expand", "content.code.copy"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>
